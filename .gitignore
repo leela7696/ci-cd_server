@@ -1,0 +1,26 @@
+# Terraform provider and module cache
+.terraform/
+
+# Terraform state files
+*.tfstate
+*.tfstate.*
+
+# Terraform variable files
+*.tfvars
+*.tfvars.json
+
+# Terraform plan files
+*.tfplan
+tfplan
+
+# Private keys and credentials
+*.pem
+*.key
+.env
+
+# Crash logs
+crash.log
+crash.*.log
+
+# macOS files
+.DS_Store
