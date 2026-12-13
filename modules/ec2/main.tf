@@ -1,5 +1,5 @@
 resource "aws_security_group" "web_sg" {
-  name = "${var.instance_name}-sg"
+  name = "${var.instance_name}-v2-sg"
 
   ingress {
     from_port   = 22
