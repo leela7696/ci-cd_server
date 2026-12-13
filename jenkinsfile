@@ -1,10 +1,17 @@
-
 pipeline {
     agent any
 
+    options {
+        disableConcurrentBuilds()
+        skipDefaultCheckout()
+    }
+
     environment {
         TF_IN_AUTOMATION = 'true'
+        TF_INPUT = 'false'
         AWS_DEFAULT_REGION = 'ap-southeast-2'
+        TF_VAR_region = 'ap-southeast-2'
+        TF_VAR_ami_id = 'ami-06071c9809899e1e1'
     }
 
     stages {
@@ -23,15 +30,7 @@ pipeline {
 
         stage('Terraform Init') {
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'leela',
-                        usernameVariable: 'AWS_ACCESS_KEY_ID',
-                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
-                    )
-                ]) {
-                    sh 'terraform init'
-                }
+                sh 'terraform init'
             }
         }
 
@@ -61,6 +60,13 @@ pipeline {
             }
         }
 
+        stage('Manual Approval') {
+            steps {
+                input message: 'Approve Terraform deployment?',
+                      ok: 'Approve and Deploy'
+            }
+        }
+
         stage('Terraform Apply') {
             steps {
                 withCredentials([
@@ -70,8 +76,14 @@ pipeline {
                         passwordVariable: 'AWS_SECRET_ACCESS_KEY'
                     )
                 ]) {
-                    sh 'terraform apply -auto-approve tfplan'
+                    sh 'terraform apply tfplan'
                 }
+            }
+        }
+
+        stage('Terraform Outputs') {
+            steps {
+                sh 'terraform output'
             }
         }
     }
